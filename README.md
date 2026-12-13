@@ -33,3 +33,5 @@
 ```bash
 git clone [https://github.com/kanixx294/DeepChess-.git](https://github.com/kanixx294/DeepChess-.git)
 cd deep-chess
+
+..test..
