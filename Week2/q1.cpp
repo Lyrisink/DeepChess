@@ -75,33 +75,64 @@ public:
     // ---- Helper functions: feel free to implement/modify these in any way you need ----
     bool is_win() const {
         // TODO (optional): is the current board a win for either player?
+        const int WIN_LINES[8][3] = {
+        {0,1,2}, {3,4,5}, {6,7,8},  // rows
+        {0,3,6}, {1,4,7}, {2,5,8},  // cols
+        {0,4,8}, {2,4,6}            // diagonals
+        };
+
+        for(int i=0; i<8; i++){
+            int a = WIN_LINES[i][0];
+            int b = WIN_LINES[i][1];
+            int c = WIN_LINES[i][2];
+
+            if(board[a] != '0' && board[a]==board[b] && board[b]==board[c]) return true;
+        }
         return false;
     }
 
     bool is_draw() const {
         // TODO (optional): is the current board a draw?
-        return false;
+        for(int i=0; i<9; i++){
+            if (board[i] == '0') return false;
+        }
+
+        if(is_win()) return false;
+        else return true;
     }
 
     vector<int> get_valid_actions() const {
         // TODO (optional): return the empty squares of the board
-        return {};
+
+        vector<int> a;
+
+        for(int i=0; i<9; i++){
+            if (board[i]=='0') a.push_back(i);
+        }
+        return a;
     }
 
     bool is_terminal_history() const {
         // TODO (optional): is this a terminal history?
-        return false;
+        return is_win() || is_draw();
     }
 
     double get_utility_given_terminal_history() const {
         // TODO (optional): utility for player x at a terminal history
-        return 0;
+        if (is_draw()) return 0;
+        else if (history.size() % 2 == 0) return -1;
+        else return 1;
     }
 
     History update_history(int action) const {
         // TODO (optional): return a new History with `action` appended
-        (void)action;
+        
         History h(*this);
+
+        h.history.push_back(action);
+        h.board[action] = player;
+        h.player = h.current_player();
+        
         return h;
     }
 };
