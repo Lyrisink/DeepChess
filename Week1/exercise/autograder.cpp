@@ -7,11 +7,60 @@ using namespace std;
 
 */
 
+const long long INF = 1e18;
+long long memo[105][2];
+bool visited[105][2];
+
+long long bestDiff(int i, bool isMax, const vector<long long>& a){
+    int n = a.size();
+
+    if (i==n) return 0;
+
+    if (visited[i][isMax]) return memo[i][isMax];
+
+    long long best;
+    if (isMax){
+        best = -INF;
+        
+        long long take1 = a[i] + bestDiff(i+1, !isMax, a);
+        best = max(take1, best);
+
+        if(i+1<n){
+            long long take2 = a[i] + a[i+1] + bestDiff(i+2, !isMax, a);
+            best = max(take2, best);
+        }
+    }
+    else {
+        best = INF;
+
+        long long take1 = -a[i] + bestDiff(i+1, !isMax, a);
+        best = min(take1, best);
+
+        if(i+1<n){
+            long long take2 = -a[i] - a[i+1] + bestDiff(i+2, !isMax, a);
+            best = min(take2, best);
+        }
+    }
+
+    visited[i][isMax] = true;
+    memo[i][isMax] = best;
+    return best;
+}
+
 string solve(int n, vector<long long> a) {
     // TODO: Fill this function.
     // Return one of: "Player 1" or "Player 2" or "Draw"
+    for (int i = 0; i <= n; i++) {
+        visited[i][0] = false;
+        visited[i][1] = false;
+    }
 
-    return "";
+    long long diff = bestDiff(0, true, a);
+
+    if(diff>0) return "Player 1";
+    else if (diff == 0) return "Draw";
+    else return "Player 2";
+
 }
 
 static string trim(const string &s) {
