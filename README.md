@@ -31,7 +31,5 @@
 
 ### 1. Clone the Repository
 ```bash
-git clone [https://github.com/kanixx294/DeepChess-.git](https://github.com/kanixx294/DeepChess-.git)
-cd deep-chess
-
-..test..
+git clone [https://github.com/kanixx294/DeepChess-.git]
+cd DeepChess-.git
