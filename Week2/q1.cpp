@@ -153,8 +153,53 @@ double backward_induction(History &history_obj) {
     //                                         {"6",1},{"7",0},{"8",0}};
     // (2b) Tic-tac-toe is a PIEFG, so an optimal deterministic strategy (SPE) exists:
     //      put probability 1 on one of the best actions and 0 on the rest.
-    (void)history_obj;
-    return -2;
+    
+    int action = -1;
+    int value = 0;
+
+    if(history_obj.is_terminal_history()) return history_obj.get_utility_given_terminal_history();
+
+    if(history_obj.current_player() == 'x'){
+
+    int best_val = -10;
+    int best_act = -1;
+
+    for(int x : history_obj.get_valid_actions()){
+        History h = history_obj.update_history(x);
+        int val = backward_induction(h);
+        if (val > best_val) { best_val = val; best_act = x; }
+        if(best_val==val) best_act = x;
+        }
+        action = best_act;
+        value = best_val;
+    }
+
+    if(history_obj.current_player() == 'o'){
+
+    int best_val = 10;
+    int best_act = -1;
+
+    for(int x : history_obj.get_valid_actions()){
+        History h = history_obj.update_history(x);
+        int val = backward_induction(h);
+        if (val < best_val) { best_val = val; best_act = x; }
+        if(best_val==val) best_act = x;
+        }
+        action = best_act;
+        value = best_val;   
+    }
+
+    map<string, double> probs;
+
+    for(int i=0; i<9; i++){
+        probs[to_string(i)] = (i == action) ? 1.00 : 0.00;
+    }
+
+    if(history_obj.current_player() == 'o') strategy_dict_o[history_obj.key()] = probs;
+    else strategy_dict_x[history_obj.key()] = probs;
+
+
+    return value;
     // TODO implement
 }
 
