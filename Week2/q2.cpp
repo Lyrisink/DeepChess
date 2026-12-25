@@ -90,22 +90,35 @@ public:
     // ---- Helper functions: feel free to implement/modify these in any way you need ----
     bool is_win() const {
         // TODO (optional)
-        return false;
+        for(int x : check_active_boards())
+        if (x) return false;
+        return true;
     }
 
-    vector<int> get_valid_actions() const {
-        // TODO (optional): empty squares on active boards
-        return {};
+vector<int> get_valid_actions() const {
+    // TODO (optional)
+    static const int ORDER[9] = {4, 0, 2, 6, 8, 1, 3, 5, 7};
+    vector<int> vec;
+    for (int sq : ORDER) {
+        for (int b = 0; b < num_boards; b++) {
+            if (active_board_stats[b] == 1 && boards[b][sq] == '0') {
+                vec.push_back(b * 9 + sq);
+            }
+        }
     }
+    return vec;
+}
 
     bool is_terminal_history() const {
         // TODO (optional)
+        if(is_win()) return true;
         return false;
     }
 
     double get_value_given_terminal_history() const {
         // TODO (optional): value for player 1 (maximizer) at a terminal history
-        return 0;
+        if(history.size() % 2 == 0) return 1;
+        else return -1;
     }
 };
 
@@ -114,14 +127,36 @@ public:
  * (center, corners, then remaining squares) for more pruning.
  * param alpha: -INF initially, beta: INF initially, max_player_flag: true if maximizer plays
  */
+
+
 double alpha_beta_pruning(History &history_obj, double alpha, double beta, bool max_player_flag) {
-    // Already given line: tracks visited histories.
     visited_histories_list.push_back(history_obj.history);
-    // TODO implement
-    (void)alpha; (void)beta; (void)max_player_flag;
-    return -2;
-    // TODO implement
+
+    if (history_obj.is_terminal_history())
+        return history_obj.get_value_given_terminal_history();
+
+    double best = max_player_flag ? -INF : INF;
+
+    for (int x : history_obj.get_valid_actions()) {
+        vector<int> next_h = history_obj.history;
+        next_h.push_back(x);
+        History child(history_obj.num_boards, next_h);
+        double val = alpha_beta_pruning(child, alpha, beta, !max_player_flag);
+
+        if (max_player_flag) {
+            best = (val > best) ? val : best;
+            alpha = (best > alpha) ? best : alpha;
+        } else {
+            best = (val < best) ? val : best;
+            beta = (best < beta) ? best : beta;
+        }
+
+        if (alpha >= beta) break;
+    }
+
+    return best;
 }
+
 
 /*
  * Maxmin value of a History using the maxmin rule. Store values of already visited board
@@ -129,9 +164,30 @@ double alpha_beta_pruning(History &history_obj, double alpha, double beta, bool 
  * different histories that reach the same board position.
  */
 double maxmin(History &history_obj, bool max_player_flag) {
-    // TODO implement
-    (void)history_obj; (void)max_player_flag;
-    return -2;
+    if(history_obj.is_terminal_history()) return history_obj.get_value_given_terminal_history();
+
+    string key = history_obj.get_boards_str();
+    auto it = board_positions_val_dict.find(key);
+    if (it != board_positions_val_dict.end()) return board_positions_val_dict[key];
+
+    double best = max_player_flag ? -INF : INF;
+
+    for (int x : history_obj.get_valid_actions()) {
+        vector<int> next_h = history_obj.history;
+        next_h.push_back(x);
+        History child(history_obj.num_boards, next_h);
+        double val = maxmin(child, !max_player_flag);
+
+        if (max_player_flag) {
+            best = (val > best) ? val : best;
+            } 
+        else {
+            best = (val < best) ? val : best;
+            }
+    }
+    
+    board_positions_val_dict[key] = best;
+    return best;
     // TODO implement
 }
 
